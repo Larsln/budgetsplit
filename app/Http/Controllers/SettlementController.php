@@ -4,20 +4,35 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreSettlementRequest;
 use App\Models\Group;
+use App\Services\SettlementCalculator;
 use App\Services\SettlementService;
+use Illuminate\Http\Request;
 
 class SettlementController extends Controller
 {
-    public function __construct(private SettlementService $service) {}
+    public function __construct(private SettlementCalculator $settlementCalculator, private SettlementService $settlementService)
+    {
+    }
 
-    public function index(Group $group)
+    public function index(Request $request, Group $group)
     {
         $this->authorize('view', $group);
 
         $settlements = $group->settlements()->with(['fromUser','toUser'])
             ->latest('paid_at')->latest('id')->paginate(20);
 
-        return view('settlements.index', compact('group','settlements'));
+        $includeRest = (bool)$request->boolean('finalize'); // ?finalize=1 für Endabrechnung
+
+        $result = $this->settlementCalculator->compute($group, $includeRest);
+
+        return view('settlements.index', [
+            'group'       => $group,
+            'settlements' => $settlements,
+            'net'         => $result['net'],
+            'suggested'   => $result['suggested'],
+            'currency'    => $result['currency'],
+            'includeRest' => $includeRest,
+        ]);
     }
 
     public function create(Group $group)
@@ -33,7 +48,7 @@ class SettlementController extends Controller
     {
         $this->authorize('update', $group);
 
-        $settlement = $this->service->create($group, $request->validated());
+        $settlement = $this->settlementService->create($group, $request->validated());
 
         return redirect()->route('groups.settlements.show', [$group, $settlement])
             ->with('status', 'Settlement recorded.');

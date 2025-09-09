@@ -12,6 +12,21 @@
 
                     <form method="post" action="{{ route('groups.cash-boxes.deposits.store', [$group, $cash_box]) }}" class="space-y-4">
                         @csrf
+                        <div>
+                            <label class="block mb-1">User</label>
+                            <select name="user_id"
+                                    class="w-64 rounded border-gray-300 dark:border-gray-700
+                   bg-white dark:bg-gray-900
+                   text-gray-900 dark:text-gray-100">
+                                @foreach($users as $user)
+                                    <option value="{{ $user->id }}"
+                                        {{ old('user_id') == $user->id ? 'selected' : '' }}>
+                                        {{ $user->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('user_id') <div class="text-sm text-red-600 mt-1">{{ $message }}</div> @enderror
+                        </div>
 
                         <div>
                             <label class="block mb-1">Foreign amount ({{ $cash_box->currency }})</label>

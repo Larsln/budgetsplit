@@ -33,7 +33,7 @@
                     @else
                         <ul class="list-disc ml-6">
                             @foreach ($group->users as $user)
-                                <li>{{ $user->name }} (id: {{ $user->id }})</li>
+                                <li>{{ $user->name }}</li>
                             @endforeach
                         </ul>
                     @endif

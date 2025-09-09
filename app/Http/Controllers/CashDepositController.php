@@ -27,8 +27,9 @@ class CashDepositController extends Controller
     {
         $this->authorize('update', $group);
         abort_unless($cash_box->group_id === $group->id, 404);
+        $users = $group->users()->orderBy('name')->get();
 
-        return view('cash_deposits.create', compact('group','cash_box'));
+        return view('cash_deposits.create', compact('group','cash_box', 'users'));
     }
 
     public function store(StoreCashDepositRequest $request, Group $group, CashBox $cash_box)
@@ -41,7 +42,7 @@ class CashDepositController extends Controller
         }
 
         $deposit = $this->service->addDeposit($cash_box, [
-            'user_id'         => Auth::id(),
+            'user_id'         => $request->user_id,
             'foreign_amount'  => $request->foreign_amount,
             'fee_amount'      => $request->fee_amount ?? 0,
             'source_currency' => $request->source_currency,
